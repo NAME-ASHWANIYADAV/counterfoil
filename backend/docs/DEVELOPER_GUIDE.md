@@ -1,6 +1,6 @@
 # Developer guide
 
-How to add a workflow and how to add a system. Paths are relative to the repository root. Go 1.24, standard library only.
+How to add a workflow and how to add a system. Paths are relative to the `backend/` folder. Go 1.25, standard library plus the Anthropic SDK.
 
 ```
 extensions/<name>/package.json   a workflow, as data

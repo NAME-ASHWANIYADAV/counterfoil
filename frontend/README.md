@@ -3,9 +3,8 @@
 **Named humans decide. Agents do the rest. Done means confirmed.**
 
 > **TBO VoyageHack 4.0 · PS2 (AI-native HR services platform) · Team Init to Win It.**
-> This repo is the product's **front door on Vercel** plus the complete **interface
-> source** for review. The runnable service lives in
-> [`counterfoil_backend`](https://github.com/NAME-ASHWANIYADAV/counterfoil_backend).
+> This folder is the product's **front door on Vercel** plus a copy of the **interface
+> source** for review. The runnable service lives in [`../backend`](../backend).
 
 ## Links
 
@@ -13,7 +12,7 @@
 |---|---|
 | Live product | https://counterfoilfrontend.vercel.app/ |
 | Demo video, 5 min | https://youtu.be/M0mzLsTeiVQ |
-| Backend (the runnable service, run guide and docs) | https://github.com/NAME-ASHWANIYADAV/counterfoil_backend |
+| Backend (the runnable service, run guide and docs) | [`../backend`](../backend) in this repository |
 | Supporting documents | https://drive.google.com/drive/folders/1Q_Paoa6xi_gj_ZQvONxMux9wcd7sG9uD |
 
 ## How the two repos connect
@@ -47,7 +46,7 @@ talks to the Vercel origin, cookies stay first-party and nothing needed CORS.
 
 ## What's in `ui/` (the interface source)
 
-Mirrored from `counterfoil_backend/internal/webapp` so the frontend can be reviewed
+Mirrored from `backend/internal/webapp` so the frontend can be reviewed
 where a frontend is expected — it compiles there, inside the backend binary:
 
 ```

@@ -82,7 +82,7 @@ func newLeakServer(t *testing.T) (*Server, *kernel.App) {
 	}
 	if err := app.OpenJoinerCase(kernel.JoinerInput{
 		CaseID: "JOIN-79001", EmployeeID: "79001", Name: "Kiran Bose", PersonalEmail: "kiran.79001@mail.example",
-		ManagerID: "EMP-0870", Location: "Gurugram", DOJ: "2026-12-24", MonthlyGross: 98765,
+		ManagerID: "EMP-0870", Location: "Gurugram", DOJ: joinerDOJ(), MonthlyGross: 98765,
 		Band: "B3", L1Unit: "Technology", ContractType: "Employee", Source: "test",
 	}); err != nil {
 		t.Fatal(err)
@@ -426,4 +426,11 @@ func TestG6ReferenceIsNotOwnership(t *testing.T) {
 	if u := s.filterFor(riya, untagged{Emp: report, FF: &ff}).(untagged); u.FF != nil {
 		t.Fatal("ownership was inherited from an untagged sibling")
 	}
+}
+
+// joinerDOJ is 61 days after today in IST. A fixed date breaks this test on the
+// days it lands near "today": receipts and the leaver's own exit dates carry
+// nearby dates, and the leak check cannot tell those from the join_date.
+func joinerDOJ() string {
+	return time.Now().In(time.FixedZone("IST", 5*3600+1800)).AddDate(0, 0, 61).Format("2006-01-02")
 }

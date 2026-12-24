@@ -3,12 +3,11 @@
 **Named humans decide. Agents do the rest. Done means confirmed.**
 
 > **TBO VoyageHack 4.0 · PS2 (AI-native HR services platform) · Team Init to Win It.**
-> This repository is the complete, runnable product: the kernel *and* the interface it
+> This folder is the complete, runnable product: the kernel *and* the interface it
 > renders (deliberately server-rendered — one binary, no build step, the UI reads the
-> same receipts the audit does). Deploy it on Render as-is. The companion repo
-> [`counterfoil_frontend`](https://github.com/NAME-ASHWANIYADAV/counterfoil_frontend)
-> is the Vercel front door that serves it at a `*.vercel.app` URL and mirrors the
-> interface source for review.
+> same receipts the audit does). Deploy it on Render as-is. The sibling folder
+> [`../frontend`](../frontend) is the Vercel front door that serves it at a
+> `*.vercel.app` URL and mirrors the interface source for review.
 
 Counterfoil is an agent-first HR services platform, shown in depth on employee exits
 (resignation to full-and-final settlement). It is Team *Init to Win It*'s prototype for
@@ -27,8 +26,7 @@ a *counterfoil*: a hash-chained, countersigned receipt that an auditor can re-ch
 |---|---|
 | Live product | https://counterfoilfrontend.vercel.app/ (pick a demo persona at sign-in; [DEMO.md](DEMO.md) is the walkthrough) |
 | Demo video, 5 min | https://youtu.be/M0mzLsTeiVQ |
-| Backend (this repo) | https://github.com/NAME-ASHWANIYADAV/counterfoil_backend |
-| Frontend (Vercel proxy and interface source) | https://github.com/NAME-ASHWANIYADAV/counterfoil_frontend |
+| Code (backend and frontend) | https://github.com/NAME-ASHWANIYADAV/counterfoil (this folder is `backend/`; the Vercel proxy is in [`../frontend`](../frontend)) |
 | Supporting documents | https://drive.google.com/drive/folders/1Q_Paoa6xi_gj_ZQvONxMux9wcd7sG9uD |
 
 Every person, employee record and vendor system in the demo is synthetic. The other
@@ -37,8 +35,8 @@ TBO's real accounts is the next step.
 
 ## Run it
 
-Requirements: Go 1.24+ on Windows, macOS or Linux. No database, no Node, no external
-dependencies — the standard library only.
+Requirements: Go 1.25+ on Windows, macOS or Linux. No database and no Node. The only
+Go dependency is the official Anthropic SDK, used when an AI key is set.
 
 ```
 go run ./cmd/cfoil demo -reset
@@ -343,7 +341,7 @@ policy/ rules/       reserved floor; cited rule pack, users, synthetic employees
 ## Team and tools
 
 Team **Init to Win It** — Sonal Verma (lead), Ashwani Yadav, Arpita, Vaibhav Gupta,
-Lakshay Bansal. Built with Go's standard library only. AI tools: Claude (Claude Code) was
+Lakshay Bansal. Built with Go's standard library plus the official Anthropic Go SDK. AI tools: Claude (Claude Code) was
 used for research, drafting and writing this prototype's code under the team's direction;
 see the Round 1 architecture brief for the full disclosure. License: to be chosen by the
 team before publishing; no third-party code is vendored. The only vendored assets are
@@ -375,16 +373,16 @@ tool; no TBO logo or mark is used.
 ## Split deployment: Vercel in front, Render behind
 
 ```
-browser ── https://<your-app>.vercel.app ── Vercel (counterfoil_frontend: proxy)
+browser ── https://<your-app>.vercel.app ── Vercel (frontend/: proxy)
                                                │  every path, same origin
                                                ▼
                                Render (this repo: Go binary)
                                renders the UI · runs the kernel · holds the receipts
 ```
 
-1. Deploy **this repo** on Render (section above). Note the service URL,
+1. Deploy **this folder** on Render (set the service's root directory to `backend`) (section above). Note the service URL,
    e.g. `https://counterfoil-backend.onrender.com`.
-2. Deploy [`counterfoil_frontend`](https://github.com/NAME-ASHWANIYADAV/counterfoil_frontend)
-   on Vercel and set that URL in its `vercel.json` (one line). Done — the whole
+2. Deploy [`../frontend`](../frontend)
+   on Vercel (root directory `frontend`) and set that URL in its `vercel.json` (one line). Done — the whole
    product is served at your Vercel URL; sessions, forms and the live poller work
    unchanged because the proxy keeps everything first-party.
