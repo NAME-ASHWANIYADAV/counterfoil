@@ -1,0 +1,173 @@
+{
+  "format": "counterfoil.adapter/v1",
+  "adapter": "standin",
+  "system": "Counterfoil mock server",
+  "mode": "standin",
+  "auth": "none",
+  "env": [],
+  "read_fields": ["id","status","client_ref","last_action_ref"],
+  "actions": {
+    "itsm.ticket.create": {
+      "identity_fields": [],
+      "write_fields": ["employee_id","type","name","due","asset","email","card_id","payroll_id","monthly_gross_inr","start","amount_inr","period","status","probe"],
+      "idempotency": "native_key",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/itsm/tickets", "collection": "itsm/tickets"}
+    },
+    "itsm.ticket.update": {
+      "identity_fields": ["ticket_id"],
+      "write_fields": ["employee_id","ticket_id","due","priority"],
+      "idempotency": "convergent",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/itsm/tickets/update", "collection": "itsm/tickets"}
+    },
+    "itsm.ticket.cancel": {
+      "identity_fields": ["ticket_id"],
+      "write_fields": ["employee_id","ticket_id","status","note"],
+      "idempotency": "convergent",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/itsm/tickets/cancel", "collection": "itsm/tickets"}
+    },
+    "directory.account.delete": {
+      "identity_fields": ["employee_id"],
+      "write_fields": ["employee_id","email"],
+      "idempotency": "convergent",
+      "read_back": "state_probe",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/directory/delete", "collection": "directory/users", "probe": "/directory/users/{field}", "probe_field": "email", "probe_status": "deleted"}
+    },
+    "directory.disable": {
+      "identity_fields": [],
+      "write_fields": ["employee_id","type","name","due","asset","email","card_id","payroll_id","monthly_gross_inr","start","amount_inr","period","status","probe"],
+      "idempotency": "convergent",
+      "read_back": "state_probe",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/directory/disable", "collection": "directory/users", "probe": "/directory/users/{field}", "probe_field": "email", "probe_status": "disabled"}
+    },
+    "directory.account.create": {
+      "identity_fields": ["employee_id"],
+      "write_fields": ["employee_id","email","name","enabled"],
+      "idempotency": "native_key",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/directory/users", "collection": "directory/users"}
+    },
+    "directory.account.enable": {
+      "identity_fields": ["employee_id"],
+      "write_fields": ["employee_id","email"],
+      "idempotency": "convergent",
+      "read_back": "state_probe",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/directory/enable", "collection": "directory/users", "probe": "/directory/users/{field}", "probe_field": "email", "probe_status": "enabled"}
+    },
+    "directory.account.disable": {
+      "identity_fields": ["employee_id"],
+      "write_fields": ["employee_id","email"],
+      "idempotency": "convergent",
+      "read_back": "state_probe",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/directory/account/disable", "collection": "directory/users", "probe": "/directory/users/{field}", "probe_field": "email", "probe_status": "disabled"}
+    },
+    "mail.send": {
+      "identity_fields": [],
+      "write_fields": ["employee_id","type","name","email","due","subject","body","template_version"],
+      "idempotency": "native_key",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/mail/messages", "collection": "mail/messages"}
+    },
+    "cards.issue": {
+      "identity_fields": ["employee_id","type"],
+      "write_fields": ["employee_id","type","name","date","location","unit","requested_on","request","request_note"],
+      "idempotency": "search_before_create",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/cards/requests", "collection": "cards/requests"}
+    },
+    "cards.update": {
+      "identity_fields": ["ref","date"],
+      "write_fields": ["employee_id","ref","date","request","request_note"],
+      "idempotency": "convergent",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/cards/requests/update", "collection": "cards/requests"}
+    },
+    "cards.cancel": {
+      "identity_fields": ["ref"],
+      "write_fields": ["employee_id","ref","request","request_note"],
+      "idempotency": "convergent",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/cards/requests/update", "collection": "cards/requests"}
+    },
+    "cards.revoke": {
+      "identity_fields": ["employee_id","type"],
+      "write_fields": ["employee_id","type","name","date","location","requested_on","request","request_note"],
+      "idempotency": "search_before_create",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/cards/requests", "collection": "cards/requests"}
+    },
+    "directory.sessions.revoke": {
+      "identity_fields": ["employee_id"],
+      "write_fields": ["employee_id","email"],
+      "idempotency": "convergent",
+      "read_back": "state_probe",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/directory/sessions/revoke", "collection": "directory/users", "probe": "/directory/users/{field}", "probe_field": "email", "probe_key": "sessions", "probe_status": "revoked", "probe_ref_key": "sessions_ref", "probe_attributed_only": "true"}
+    },
+    "payroll.stage": {
+      "identity_fields": [],
+      "write_fields": ["employee_id","type","name","due","asset","email","card_id","payroll_id","monthly_gross_inr","start","amount_inr","period","status","probe"],
+      "idempotency": "native_key",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/payroll/stage", "collection": "payroll/payments"}
+    },
+    "payroll.release": {
+      "identity_fields": [],
+      "write_fields": ["employee_id","input_id","type","name","due","asset","email","card_id","payroll_id","monthly_gross_inr","start","amount_inr","period","status","probe"],
+      "idempotency": "native_key",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/payroll/payments", "collection": "payroll/payments"}
+    },
+    "canary.create": {
+      "identity_fields": [],
+      "write_fields": ["employee_id","type","name","due","asset","email","card_id","payroll_id","monthly_gross_inr","start","amount_inr","period","status","probe"],
+      "idempotency": "native_key",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/canarysys/items", "collection": "canarysys/items"}
+    },
+    "chat.post": {
+      "identity_fields": [],
+      "write_fields": ["channel","date","text"],
+      "idempotency": "native_key",
+      "read_back": "by_ref",
+      "evidence": "attributed",
+      "lag_seconds": 0,
+      "params": {"path": "/chat/messages", "collection": "chat/messages"}
+    }
+  }
+}

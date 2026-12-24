@@ -1,0 +1,14 @@
+{
+  "format": "counterfoil.bindings/v1",
+  "families": {
+    "itsm": "standin",
+    "directory": "standin",
+    "cards": "standin",
+    "payroll": "mynd_payroll",
+    "mail": "standin",
+    "chat": "standin",
+    "canary": "standin",
+    "esign": "esign_standin",
+    "hris": "darwinbox_standin"
+  }
+}

@@ -1,0 +1,9 @@
+data/
+export/
+*.exe
+*.log
+.DS_Store
+.env
+bin/
+brag-output*/
+*.xlsx

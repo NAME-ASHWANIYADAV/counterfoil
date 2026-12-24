@@ -1,0 +1,276 @@
+{
+ "format": "counterfoil.package/v1",
+ "name": "onboarding",
+ "version": "2.2.0",
+ "service_line": "Joiner readiness",
+ "description": "From a pending joiner in the HRIS to a ready first day: kit from the rules and confirmed by HR Ops, laptop ticket, account created disabled, joining mail, seat and access-card row in Admin's sheet with a note to Admin, readiness check, account enabled on the day; a DOJ change updates the ticket and the row (and disables an account already enabled, to be enabled again on the new date), a withdrawal compensates each effect. Actions are vendor-neutral; integrations/bindings.json decides which system carries each. Ships inactive: a named HR administrator and a second person activate it after cfoil check passes.",
+ "steps": [
+  {
+   "id": "intake",
+   "n": 1,
+   "title": "Joiner case opened",
+   "kind": "agent",
+   "impl": "intake",
+   "auto": false
+  },
+  {
+   "id": "kit",
+   "n": 2,
+   "title": "Default kit from the kit rules (Band, Unit, contract type)",
+   "kind": "rule",
+   "impl": "kit_rule",
+   "auto": true,
+   "depends_on": ["intake"]
+  },
+  {
+   "id": "kit_confirm",
+   "at": "doj-10",
+   "n": 3,
+   "title": "HR Ops confirms the kit",
+   "kind": "human_input",
+   "impl": "kit_confirm",
+   "role": "hrops",
+   "escalate": true,
+   "auto": false,
+   "depends_on": ["kit"]
+  },
+  {
+   "id": "it_ticket",
+   "at": "doj-10",
+   "n": 4,
+   "title": "Laptop and accessories ticket",
+   "kind": "effect",
+   "auto": true,
+   "optional": true,
+   "requires": "kit",
+   "depends_on": ["kit_confirm"],
+   "effect": {
+    "action": "itsm.ticket.create",
+    "target": "itsm",
+    "read_back": {"strategy": "attributed", "collection": "itsm/tickets"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "compensable"
+   }
+  },
+  {
+   "id": "account",
+   "at": "doj-3",
+   "n": 5,
+   "title": "Account created disabled",
+   "kind": "effect",
+   "auto": true,
+   "optional": true,
+   "requires": "account",
+   "depends_on": ["kit_confirm"],
+   "effect": {
+    "action": "directory.account.create",
+    "target": "directory",
+    "read_back": {"strategy": "attributed", "collection": "directory/users"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "compensable"
+   }
+  },
+  {
+   "id": "seat_card",
+   "at": "doj-10",
+   "n": 6,
+   "title": "Seat and access-card request: an Issue row in Admin's sheet",
+   "kind": "effect",
+   "auto": true,
+   "depends_on": ["kit_confirm"],
+   "effect": {
+    "action": "cards.issue",
+    "target": "cards",
+    "read_back": {"strategy": "attributed", "collection": "cards/requests"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "compensable"
+   }
+  },
+  {
+   "id": "seat_card_note",
+   "at": "doj-10",
+   "n": 7,
+   "title": "Note to Admin about the new row",
+   "kind": "effect",
+   "auto": true,
+   "depends_on": ["seat_card"],
+   "effect": {
+    "action": "mail.send",
+    "target": "mail",
+    "read_back": {"strategy": "attributed", "collection": "mail/messages"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "irreversible"
+   }
+  },
+  {
+   "id": "seat_card_check",
+   "n": 8,
+   "title": "Admin's row shows Done with a seat and card number (observed)",
+   "kind": "rule",
+   "impl": "admin_row",
+   "auto": true,
+   "depends_on": ["seat_card"]
+  },
+  {
+   "id": "welcome_mail",
+   "at": "doj-10",
+   "n": 9,
+   "title": "Joining-formalities mail to the personal address",
+   "kind": "effect",
+   "auto": true,
+   "depends_on": ["kit_confirm"],
+   "effect": {
+    "action": "mail.send",
+    "target": "mail",
+    "read_back": {"strategy": "attributed", "collection": "mail/messages"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "irreversible"
+   }
+  },
+  {
+   "id": "day1_check",
+   "at": "doj-1",
+   "n": 10,
+   "title": "Readiness re-checked against each system's own record",
+   "kind": "rule",
+   "impl": "clearance",
+   "auto": true,
+   "depends_on": ["it_ticket", "account", "welcome_mail"]
+  },
+  {
+   "id": "enable",
+   "at": "doj",
+   "n": 11,
+   "title": "Account enabled on the joining day",
+   "kind": "effect",
+   "auto": true,
+   "optional": true,
+   "requires": "account",
+   "depends_on": ["account", "day1_check"],
+   "effect": {
+    "action": "directory.account.enable",
+    "target": "directory",
+    "read_back": {"strategy": "attributed", "collection": "directory/users"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "reversible"
+   }
+  },
+  {
+   "id": "ticket_update",
+   "n": 12,
+   "title": "Laptop ticket updated when the date of joining changes",
+   "kind": "effect",
+   "auto": true,
+   "trigger": "joiner.doj_changed",
+   "depends_on": ["it_ticket"],
+   "effect": {
+    "action": "itsm.ticket.update",
+    "target": "itsm",
+    "read_back": {"strategy": "attributed", "collection": "itsm/tickets"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "reversible"
+   }
+  },
+  {
+   "id": "seat_card_update",
+   "n": 13,
+   "title": "Admin row's Date updated when the date of joining changes",
+   "kind": "effect",
+   "auto": true,
+   "trigger": "joiner.doj_changed",
+   "depends_on": ["seat_card"],
+   "effect": {
+    "action": "cards.update",
+    "target": "cards",
+    "read_back": {"strategy": "attributed", "collection": "cards/requests"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "reversible"
+   }
+  },
+  {
+   "id": "account_disable",
+   "n": 14,
+   "title": "Account disabled again when the date of joining moves later after it was enabled",
+   "kind": "effect",
+   "auto": true,
+   "trigger": "joiner.doj_changed",
+   "depends_on": ["enable"],
+   "effect": {
+    "action": "directory.account.disable",
+    "target": "directory",
+    "read_back": {"strategy": "attributed", "collection": "directory/users"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "reversible"
+   }
+  },
+  {
+   "id": "ticket_cancel",
+   "n": 15,
+   "title": "Laptop ticket closed with a note when the candidate withdraws",
+   "kind": "effect",
+   "auto": true,
+   "trigger": "joiner.withdrawn",
+   "depends_on": ["it_ticket"],
+   "effect": {
+    "action": "itsm.ticket.cancel",
+    "target": "itsm",
+    "read_back": {"strategy": "attributed", "collection": "itsm/tickets"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "irreversible"
+   }
+  },
+  {
+   "id": "account_delete",
+   "n": 16,
+   "title": "Account deleted when the candidate withdraws",
+   "kind": "effect",
+   "auto": true,
+   "trigger": "joiner.withdrawn",
+   "depends_on": ["account"],
+   "effect": {
+    "action": "directory.account.delete",
+    "target": "directory",
+    "read_back": {"strategy": "attributed", "collection": "directory/users"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "irreversible"
+   }
+  },
+  {
+   "id": "seat_card_cancel",
+   "n": 17,
+   "title": "Admin row set to Request = Cancelled when the candidate withdraws",
+   "kind": "effect",
+   "auto": true,
+   "trigger": "joiner.withdrawn",
+   "depends_on": ["seat_card"],
+   "effect": {
+    "action": "cards.cancel",
+    "target": "cards",
+    "read_back": {"strategy": "attributed", "collection": "cards/requests"},
+    "required_evidence": "attributed",
+    "retry_safe": true,
+    "reversibility": "irreversible"
+   }
+  },
+  {
+   "id": "close",
+   "n": 18,
+   "title": "Case closed with its closure statement",
+   "kind": "rule",
+   "impl": "close_case",
+   "auto": true,
+   "depends_on": ["day1_check", "enable"]
+  }
+ ]
+}
